@@ -9,7 +9,7 @@ class StoreMediaRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return true; // Route Creator Studio sudah dilindungi middleware role:creator.
     }
 
     public function rules(): array
@@ -20,6 +20,7 @@ class StoreMediaRequest extends FormRequest
             'genre' => ['nullable', 'string', 'max:100'],
             'description' => ['nullable', 'string'],
             'cover_url' => ['nullable', 'url', 'max:2048'],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'release_year' => ['nullable', 'integer', 'min:1900', 'max:2100'],
         ];
     }

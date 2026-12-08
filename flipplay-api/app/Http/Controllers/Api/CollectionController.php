@@ -10,17 +10,32 @@ use Illuminate\Http\JsonResponse;
 
 class CollectionController extends Controller
 {
-    public function index(User $user): UserCollectionResource
+    private function ensureOwnCollection(User $user): ?JsonResponse
     {
+        if ((int) auth('api')->id() !== (int) $user->id) {
+            return response()->json(['message' => 'Kamu hanya dapat mengelola koleksimu sendiri.'], 403);
+        }
+
+        return null;
+    }
+
+    public function index(User $user): UserCollectionResource|JsonResponse
+    {
+        if ($error = $this->ensureOwnCollection($user)) {
+            return $error;
+        }
+
         return new UserCollectionResource($user->load('media'));
     }
 
     public function store(User $user, Media $media): JsonResponse
     {
+        if ($error = $this->ensureOwnCollection($user)) {
+            return $error;
+        }
+
         if ($user->media()->whereKey($media->id)->exists()) {
-            return response()->json([
-                'message' => 'Media sudah ada di koleksi pengguna.',
-            ], 409);
+            return response()->json(['message' => 'Media sudah ada di koleksi pengguna.'], 409);
         }
 
         $user->media()->attach($media->id);
@@ -34,10 +49,12 @@ class CollectionController extends Controller
 
     public function destroy(User $user, Media $media): JsonResponse
     {
+        if ($error = $this->ensureOwnCollection($user)) {
+            return $error;
+        }
+
         if (! $user->media()->whereKey($media->id)->exists()) {
-            return response()->json([
-                'message' => 'Media tidak ditemukan di koleksi pengguna.',
-            ], 404);
+            return response()->json(['message' => 'Media tidak ditemukan di koleksi pengguna.'], 404);
         }
 
         $user->media()->detach($media->id);

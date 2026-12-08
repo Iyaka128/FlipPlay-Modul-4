@@ -13,11 +13,15 @@ class FlipPlaySeeder extends Seeder
     {
         $user = User::firstOrCreate(
             ['email' => 'demo@flipplay.test'],
-            [
-                'name' => 'FlipPlay Demo User',
-                'password' => Hash::make('password'),
-            ]
+            ['name' => 'FlipPlay Demo User', 'password' => Hash::make('password')]
         );
+        $user->forceFill(['role' => 'user'])->save();
+
+        $creator = User::firstOrCreate(
+            ['email' => 'creator@flipplay.test'],
+            ['name' => 'FlipPlay Creator', 'password' => Hash::make('password123')]
+        );
+        $creator->forceFill(['role' => 'creator'])->save();
 
         $samples = [
             [
@@ -51,21 +55,11 @@ class FlipPlaySeeder extends Seeder
         ];
 
         foreach ($samples as $sample) {
-            Media::firstOrCreate(
-                ['title' => $sample['title']],
-                $sample
-            );
+            Media::firstOrCreate(['title' => $sample['title']], $sample);
         }
 
-        $frieren = Media::where('title', "Frieren: Beyond Journey's End")->first();
-        $blueLock = Media::where('title', 'Blue Lock')->first();
-
-        if ($frieren) {
-            $user->media()->syncWithoutDetaching([$frieren->id]);
-        }
-
-        if ($blueLock) {
-            $user->media()->syncWithoutDetaching([$blueLock->id]);
-        }
+        $user->media()->syncWithoutDetaching(
+            Media::whereIn('title', ["Frieren: Beyond Journey's End", 'Blue Lock'])->pluck('id')
+        );
     }
 }
