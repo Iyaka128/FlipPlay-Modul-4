@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class MediaResource extends JsonResource
 {
@@ -15,13 +16,13 @@ class MediaResource extends JsonResource
             'type' => $this->type,
             'genre' => $this->genre,
             'description' => $this->description,
-            'cover_url' => $this->cover_url,
+            'cover_url' => $this->cover_path
+                ? Storage::disk('public')->url($this->cover_path)
+                : $this->cover_url,
             'release_year' => $this->release_year,
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
-            'users' => UserSummaryResource::collection(
-                $this->whenLoaded('users')
-            ),
+            'users' => UserSummaryResource::collection($this->whenLoaded('users')),
         ];
     }
 }
